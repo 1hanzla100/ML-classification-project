@@ -1,0 +1,15 @@
+@Caveman read docs for data cleaning notes I have gave, it have all info available how to data preprocessing and stuff like that. check it completely and
+    apply those according to dataset. @raw_data has 3 csv files, consolidate them into one dataframe and then do preprocessing. Use pandas for data manipulation and ensure that the preprocessing covers the following points (Main Focus):
+ 
+    Understand the dataset and preprocessing:
+    o Number of instances and features
+    o Data types (numerical, categorical, text, etc.)
+    o Missing values or anomalies
+    o Feature relevance and correlation
+    o Handling missing data
+    o Feature encoding (e.g., one-hot encoding or label encoding)
+    o Feature scaling/normalization
+ 
+    keep implementation simple straight forward. implement preprocesing and save it as "processed_data.csv" in the same directory. implement preprocessing script in preprocessor.py. After preprocessing, implement a decision tree model in decision_tree.py. Add one-liner comments to explain each step of the code. Avoid using abstractions; implement everything straightforwardly in the file. implement it with k fold data validation and save the model as "decision_tree_model.pkl". Ensure that the model is trained on the preprocessed data and evaluate its performance using appropriate metrics.
+    
+ 

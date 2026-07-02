@@ -1,100 +1,258 @@
-# Career Dataset Preprocessing
+# Occupancy Classification Project
 
-Small pandas project for understanding, cleaning, plotting, and preparing `age_interest_career_dataset.csv` before ML model training.
+This project predicts whether a room is occupied or not occupied using simple room sensor data.
 
-## First-Time Setup
+The target column is:
 
-Use Python 3. Install dependencies:
+- `Occupancy`
+- `0` means not occupied
+- `1` means occupied
+
+The model uses these input features:
+
+- `Temperature` in Celsius
+- `Humidity` as relative humidity percentage
+- `Light` in Lux
+- `CO2` in ppm
+- `HumidityRatio` in kgwater-vapor/kg-air
+
+## Project Files
+
+```text
+raw_data/
+  datatraining.csv
+  datatest.csv
+  datatest2.csv
+
+preprocessor.py
+decision_tree.py
+knn.py
+logistic_regression.py
+random_forest.py
+naive_bayes.py
+requirements.txt
+```
+
+## What Each File Does
+
+### `raw_data/`
+
+This folder contains the original CSV files.
+
+There are 3 CSV files. The preprocessing script combines them into one dataset.
+
+### `preprocessor.py`
+
+This file cleans and prepares the data.
+
+It does these steps:
+
+- Loads all 3 CSV files
+- Combines them into one dataframe
+- Checks number of rows and features
+- Checks data types
+- Checks missing values
+- Checks invalid dates
+- Checks correlation with `Occupancy`
+- Checks possible outliers using IQR
+- Fills missing values if any exist
+- Drops the `date` column before training
+- Scales numeric features
+- Saves the final clean file as `processed_data.csv`
+
+### `processed_data.csv`
+
+This is the cleaned dataset created by `preprocessor.py`.
+
+All model files use this file for training.
+
+### `decision_tree.py`
+
+Trains a Decision Tree model.
+
+Output model file:
+
+```text
+decision_tree_model.pkl
+```
+
+### `knn.py`
+
+Trains a K-Nearest Neighbors model.
+
+Output model file:
+
+```text
+knn_model.pkl
+```
+
+### `logistic_regression.py`
+
+Trains a Logistic Regression model.
+
+Output model file:
+
+```text
+logistic_regression_model.pkl
+```
+
+### `random_forest.py`
+
+Trains a Random Forest model.
+
+This random forest uses:
+
+- 3 decision trees
+- Bagging using random records across trees
+- Random feature selection across trees
+
+Output model file:
+
+```text
+random_forest_model.pkl
+```
+
+### `naive_bayes.py`
+
+Trains a Naive Bayes model.
+
+This project uses Gaussian Naive Bayes because the dataset has continuous numeric sensor values.
+
+Output model file:
+
+```text
+naive_bayes_model.pkl
+```
+
+## Setup Guide
+
+### 1. Open the project folder
+
+```bash
+cd /Users/MacBook/Documents/ML/Project
+```
+
+### 2. Create a virtual environment
+
+```bash
+python3 -m venv .venv
+```
+
+### 3. Activate the virtual environment
+
+On macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 4. Install required packages
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Run preprocessing:
+## How To Run The Project
+
+Run preprocessing first:
 
 ```bash
-python3 app.py
+python3 preprocessor.py
 ```
 
-Input: `age_interest_career_dataset.csv`
+This creates:
 
-Outputs:
+```text
+processed_data.csv
+```
 
-- `outputs/age_interest_career_dataset_cleaned.csv`
-- `outputs/age_interest_career_dataset_ml_ready.csv`
-- `outputs/data_quality_summary.csv`
-- `outputs/numeric_summary.csv`
-- `outputs/categorical_summary.csv`
-- `outputs/numeric_correlation.csv`
-- `outputs/shape_summary.csv`
-- `outputs/plots/*.png`
+Then run any model file:
 
-## Project Structure
+```bash
+python3 decision_tree.py
+python3 knn.py
+python3 logistic_regression.py
+python3 random_forest.py
+python3 naive_bayes.py
+```
 
-- `app.py` - main preprocessing script.
-- `plots.py` - matplotlib charts kept separate from cleaning code.
-- `age_interest_career_dataset.csv` - source dataset.
-- `docs/AboutDataSet.txt` - dataset description.
-- `docs/DataCleaning.md` - extra notes, currently empty.
-- `requirements.txt` - Python packages.
-- `outputs/` - generated cleaned data, ML-ready data, summaries, and plots.
-- `Readme.md` - project setup and preprocessing documentation.
+Each model prints:
 
-## Dataset Understanding
+- 5-fold cross-validation accuracy
+- Precision
+- Recall
+- F1-score
+- Confusion matrix
+- Classification report
 
-Dataset has 100 instances and 25 features. It is synthetic career-guidance data for students, with demographic columns, cognitive ability scores, age-group-specific interest columns, student interest labels, and `predicted_job` as target.
+Each model also saves a `.pkl` file.
 
-Feature types:
+## Recommended Run Order
 
-- Numerical: `age`, cognitive score columns, age-group-specific score columns.
-- Categorical: `gender`, `age_group`, `primary_interest`, `secondary_interest`, `predicted_job`.
-- Text-like labels: interest and career names are short categorical labels, not free text.
+```bash
+python3 preprocessor.py
+python3 decision_tree.py
+python3 knn.py
+python3 logistic_regression.py
+python3 random_forest.py
+python3 naive_bayes.py
+```
 
-## Data Quality Checks
+## What Is 5-Fold Cross-Validation?
 
-`app.py` checks:
+5-fold cross-validation splits the training data into 5 parts.
 
-- Shape before and after cleaning.
-- Data types.
-- Missing values before and after cleaning.
-- Duplicate rows.
-- Unique values per feature.
-- Numeric summaries.
-- Numeric feature correlations.
+The model trains on 4 parts and validates on 1 part.
 
-Current dataset findings:
+This repeats 5 times, so every part gets used for validation once.
 
-- Rows: 100.
-- Columns: 25.
-- Duplicates: 0.
-- Missing values appear only in age-group-specific feature columns.
-- Scores are in expected range 1-10 where present; missing age-group-specific values become 0 to mean "not applicable".
+This gives a more reliable score than using only one train/test split.
 
-## Preprocessing Steps
+## Metrics Explained
 
-1. Load CSV with pandas.
-2. Drop duplicate rows.
-3. Convert numeric columns with `pd.to_numeric(..., errors="coerce")`.
-4. Fill core numeric missing values with column median.
-5. Fill age-group-specific numeric missing values with `0`, because those columns do not apply to every age group.
-6. Fill categorical missing values with `Unknown`.
-7. Clip `age` to 5-18 and score columns to 0-10.
-8. Save cleaned dataset.
-9. Scale numeric features with min-max normalization.
-10. One-hot encode categorical input features with `pd.get_dummies`.
-11. Save ML-ready dataset with `target_predicted_job` left as label target.
+### Accuracy
 
-## Plotting
+How many total predictions were correct.
 
-Matplotlib code is kept in `plots.py`.
+### Precision
 
-Generated charts:
+When the model predicts occupied, how often it is correct.
 
-- Age distribution.
-- Age group counts.
-- Top predicted careers.
-- Cognitive score boxplot.
-- Numeric correlation heatmap.
-- Top student interests.
+### Recall
 
-These plots give quick understanding before model training: class balance, feature ranges, interest distribution, and correlations.
+Out of all truly occupied cases, how many the model found.
+
+### F1-score
+
+A balance between precision and recall.
+
+### Confusion Matrix
+
+Shows correct and wrong predictions for both classes.
+
+For this project:
+
+- Class `0` means not occupied
+- Class `1` means occupied
+
+## Notes
+
+- The `date` column is checked, but not used for model training.
+- The model uses only sensor readings as input features.
+- Missing values are handled with simple median/mode filling.
+- Numeric features are scaled using standardization.
+- Outliers are reported but not removed because they look like real sensor readings.
+
+## Simple Workflow
+
+1. Put raw CSV files in `raw_data/`
+2. Run `preprocessor.py`
+3. Run a model file
+4. Read printed metrics
+5. Use the saved `.pkl` model file if needed
