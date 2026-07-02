@@ -15,8 +15,8 @@ y = df["Occupancy"]
 # Split data once for final testing after cross-validation.
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
 
-# Create a logistic regression classifier with enough iterations to converge.
-model = LogisticRegression(max_iter=1000, random_state=42)
+# Create a strongly regularized logistic regression classifier.
+model = LogisticRegression(C=0.001, max_iter=1000, random_state=42)
 
 # Run stratified 5-fold cross-validation on the training data.
 kfold = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)

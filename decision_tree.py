@@ -15,8 +15,8 @@ y = df["Occupancy"]
 # Split data once for final testing after cross-validation.
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
 
-# Create a simple decision tree with a fixed random state for repeatable results.
-model = DecisionTreeClassifier(random_state=42)
+# Create a tuned decision tree with limited depth to reduce overfitting.
+model = DecisionTreeClassifier(max_depth=5, min_samples_leaf=200, random_state=42)
 
 # Run stratified 5-fold cross-validation on the training data.
 kfold = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)

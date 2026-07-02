@@ -70,6 +70,12 @@ All model files use this file for training.
 
 Trains a Decision Tree model.
 
+Model parameters:
+
+- `max_depth=5`: limits the tree depth so the model does not grow too complex.
+- `min_samples_leaf=200`: each final leaf must have at least 200 samples, which helps reduce overfitting.
+- `random_state=42`: makes results repeatable every time the script runs.
+
 Output model file:
 
 ```text
@@ -80,6 +86,10 @@ decision_tree_model.pkl
 
 Trains a K-Nearest Neighbors model.
 
+Model parameters:
+
+- `n_neighbors=801`: uses many nearby records for each prediction, which makes the model smoother and less sensitive to noise.
+
 Output model file:
 
 ```text
@@ -89,6 +99,12 @@ knn_model.pkl
 ### `logistic_regression.py`
 
 Trains a Logistic Regression model.
+
+Model parameters:
+
+- `C=0.001`: uses strong regularization so the model does not fit too sharply to the training data.
+- `max_iter=1000`: gives the model enough iterations to finish training.
+- `random_state=42`: makes results repeatable every time the script runs.
 
 Output model file:
 
@@ -106,6 +122,15 @@ This random forest uses:
 - Bagging using random records across trees
 - Random feature selection across trees
 
+Model parameters:
+
+- `n_estimators=3`: builds 3 decision trees in the forest.
+- `bootstrap=True`: trains each tree on a random sample of records.
+- `max_features="sqrt"`: lets each split consider only a random subset of features.
+- `max_depth=5`: limits each tree depth so trees do not become too complex.
+- `min_samples_leaf=200`: each final leaf must have at least 200 samples, which helps reduce overfitting.
+- `random_state=42`: makes results repeatable every time the script runs.
+
 Output model file:
 
 ```text
@@ -117,6 +142,10 @@ random_forest_model.pkl
 Trains a Naive Bayes model.
 
 This project uses Gaussian Naive Bayes because the dataset has continuous numeric sensor values.
+
+Model parameters:
+
+- `var_smoothing=1`: adds smoothing to variance calculations so the model is more stable and less overconfident.
 
 Output model file:
 
